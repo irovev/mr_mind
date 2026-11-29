@@ -53,6 +53,31 @@ class TestAISolver(unittest.TestCase):
             turns = self._solve_secret(secret, Difficulty.HARD, allow_duplicates=False)
             self.assertLessEqual(turns, 8)
 
+    def test_hard_opening_guess_is_varied_and_valid(self) -> None:
+        unique_openings = {
+            AISolver(
+                difficulty=Difficulty.HARD,
+                allow_duplicates=False,
+                rng=random.Random(seed),
+            ).choose_next_guess()
+            for seed in range(20)
+        }
+        self.assertGreater(len(unique_openings), 1)
+        for guess in unique_openings:
+            self.assertEqual(len(set(guess)), len(guess))
+
+        dup_openings = {
+            AISolver(
+                difficulty=Difficulty.HARD,
+                allow_duplicates=True,
+                rng=random.Random(seed),
+            ).choose_next_guess()
+            for seed in range(20)
+        }
+        self.assertGreater(len(dup_openings), 1)
+        for guess in dup_openings:
+            self.assertEqual(len(set(guess)), 2)
+
     def test_medium_and_easy_solvers_succeed(self) -> None:
         for diff in (Difficulty.MEDIUM, Difficulty.EASY):
             turns = self._solve_secret((4, 2, 9, 2), diff, allow_duplicates=True, seed=7)

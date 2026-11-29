@@ -121,11 +121,19 @@ class AISolver:
         """Minimax strategy tuned to stay fast across 6-color and 10-color spaces."""
         if self.turns_taken == 0:
             if self.allow_duplicates and self.code_length == 4 and self.num_colors >= 2:
-                return (0, 0, 1, 1)
-            return tuple(range(self.code_length))
+                # Any two-pair (AABB) pattern has the same minimax score as (0, 0, 1, 1)
+                # by color and position symmetry, without being predictable.
+                c1, c2 = self._rng.sample(range(self.num_colors), 2)
+                opening = [c1, c1, c2, c2]
+                self._rng.shuffle(opening)
+                return tuple(opening)
+            if self.num_colors >= self.code_length:
+                # Any all-distinct guess is symmetric to (0, 1, 2, 3) on turn 0.
+                return tuple(self._rng.sample(range(self.num_colors), self.code_length))
+            return self._rng.choice(self.possible_codes)
 
         if len(self.possible_codes) <= 2:
-            return self.possible_codes[0]
+            return self._rng.choice(self.possible_codes)
 
         possible = self.possible_codes
         possible_set = set(possible)
